@@ -81,9 +81,12 @@ if (new Set(handles).size > 1) {
 
 // The house reads a post named twice only once, so a duplicate in the list
 // would silently waste one of the four slots; refuse it here instead.
+// Normalise on handle + status id, so the same post spelled through
+// www.x.com, mobile.x.com or twitter.com still counts as one post.
 const seen = new Set<string>();
 for (const item of posts as string[]) {
-  const key = ADDRESS.exec(item)?.[0].toLowerCase() ?? item;
+  const m = ADDRESS.exec(item);
+  const key = m ? `${m[3].toLowerCase()}/${m[4]}` : item;
   if (seen.has(key)) {
     fail(`post named twice in the list: ${item}`);
   }
